@@ -1,159 +1,677 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Solicitud de Reintegros</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <title>OSCHOCA - Dashboard de Control de Reintegros</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* Estilos específicos para la impresión limpia del cupón */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-section, #print-section * {
+                visibility: visible;
+            }
+            #print-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 20px;
+                background-color: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+        /* Desactivar selección de texto molesta al clickear rápido en móviles */
+        .no-select {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            user-select: none;
+        }
+    </style>
 </head>
+<body class="bg-gray-50 text-gray-800 min-h-screen font-sans flex flex-col pb-12">
 
-<body>
-    <!-- Fondos dinámicos -->
-    <div class="background-elements">
-        <div class="blob blob-1"></div>
-        <div class="blob blob-2"></div>
-    </div>
-
-    <!-- Contenedor Principal -->
-    <div class="container">
-        <div class="form-wrapper">
-            <div class="header">
-                <div class="icon-header">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                        <polyline points="14 2 14 8 20 8"></polyline>
-                        <line x1="12" y1="18" x2="12" y2="12"></line>
-                        <line x1="9" y1="15" x2="15" y2="15"></line>
-                    </svg>
+    <!-- Header / Navbar Principal de OSCHOCA (Verde Camioneros) -->
+    <header class="bg-green-700 text-white shadow-md sticky top-0 z-40 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-4">
+                    <div class="bg-white text-green-700 p-2.5 rounded-xl shadow-md">
+                        <i class="fa-solid fa-chart-line text-2xl"></i>
+                    </div>
+                    <div>
+                        <span class="font-black text-2xl tracking-tight text-white flex items-center gap-2">
+                            OSCHOCA <span class="text-xs uppercase bg-green-900 text-green-200 font-bold px-2 py-0.5 rounded border border-green-800">Control</span>
+                        </span>
+                        <p class="text-[10px] text-green-100 uppercase tracking-widest font-semibold">Consola de Auditoría y Liquidación</p>
+                    </div>
                 </div>
-                <h1>Solicitud de Reintegro</h1>
-                <p>Ingrese los datos y adjunte su comprobante.</p>
+                <div class="flex items-center gap-3">
+                    <span class="text-xs bg-green-800 text-green-100 px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span> Base Sincronizada
+                    </span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex-grow w-full mt-8 no-print">
+        
+        <!-- SECCIÓN 1: MÉTRICAS Y TARJETAS FINANCIERAS (Dashboard superior claro) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+            
+            <!-- KPI 1: Fondos Totales Comprometidos -->
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm relative overflow-hidden">
+                <div class="absolute right-3 bottom-2 text-green-100 text-6xl font-black opacity-40">
+                    <i class="fa-solid fa-vault"></i>
+                </div>
+                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Total Liquidado</span>
+                <h3 class="text-2xl font-black text-green-800 mt-2" id="kpi-total-comprometido">$0.00</h3>
+                <div class="text-[10px] text-green-600 font-medium mt-2 flex items-center gap-1">
+                    <i class="fa-solid fa-circle-nodes"></i> Acumulado histórico del sistema
+                </div>
             </div>
 
-            <!-- Formulario -->
-            <form id="reintegroForm">
+            <!-- KPI 2: Trámites Totales -->
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm relative overflow-hidden">
+                <div class="absolute right-3 bottom-2 text-green-100 text-6xl font-black opacity-40">
+                    <i class="fa-solid fa-folder-open"></i>
+                </div>
+                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Trámites Registrados</span>
+                <h3 class="text-2xl font-black text-gray-800 mt-2" id="kpi-total-tramites">0</h3>
+                <div class="text-[10px] text-gray-500 mt-2">
+                    Cupones de documentación emitidos
+                </div>
+            </div>
 
-                <div class="input-row">
-                    <div class="input-group">
-                        <label for="afiliado">Número de Afiliado</label>
-                        <input type="text" id="afiliado" name="afiliado" placeholder="Ej: 12345678" inputmode="numeric" pattern="\d*" required>
-                    </div>
+            <!-- KPI 3: Promedio de Reintegro por Afiliado -->
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm relative overflow-hidden">
+                <div class="absolute right-3 bottom-2 text-green-100 text-6xl font-black opacity-40">
+                    <i class="fa-solid fa-hand-holding-dollar"></i>
+                </div>
+                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Reintegro Promedio</span>
+                <h3 class="text-2xl font-black text-green-800 mt-2" id="kpi-promedio-reintegro">$0.00</h3>
+                <div class="text-[10px] text-green-600 font-medium mt-2 flex items-center gap-1">
+                    <i class="fa-solid fa-chart-simple"></i> Ratio de cobertura aplicada
+                </div>
+            </div>
 
-                    <div class="input-group">
-                        <label for="nombre">Nombre y Apellido</label>
-                        <input type="text" id="nombre" name="nombre" placeholder="Juan Perez" required>
-                    </div>
+            <!-- KPI 4: Cobertura Promedio General -->
+            <div class="bg-white border border-gray-200 rounded-2xl p-5 shadow-sm relative overflow-hidden">
+                <div class="absolute right-3 bottom-2 text-green-100 text-6xl font-black opacity-40">
+                    <i class="fa-solid fa-percent"></i>
+                </div>
+                <span class="text-xs font-bold text-gray-400 uppercase tracking-wider block">Porcentaje de Cobertura</span>
+                <h3 class="text-2xl font-black text-gray-800 mt-2" id="kpi-cobertura-promedio">0%</h3>
+                <div class="text-[10px] text-gray-500 mt-2">
+                    Media ponderada de reintegros
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SECCIÓN 2: ALERTA DE DÍAS CRÍTICOS Y GRÁFICO PROYECTIVO (Mismos componentes pero claros y verdes) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-8">
+            
+            <!-- Proyección del Presupuesto por Fecha de Pago (Gráfico de Barras Verdes) -->
+            <div class="lg:col-span-8 bg-white border border-gray-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <h3 class="font-black text-lg text-gray-800 mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-chart-bar text-green-600"></i> Reserva de Caja para Próximos Pagos
+                    </h3>
+                    <p class="text-xs text-gray-500 mb-6">Comparativa de montos acumulados ordenados cronológicamente ($2.000.000 límite diario).</p>
                 </div>
 
-                <div class="input-row">
-                    <div class="input-group">
-                        <label for="especialidad">Especialidad Médica</label>
-                        <select id="especialidad" name="especialidad" required>
-                            <option value="" disabled selected>Seleccione especialidad</option>
-                            <option value="Medicina General">Medicina General</option>
-                            <option value="Traumatología">Traumatología</option>
-                            <option value="Cardiología">Cardiología</option>
-                            <option value="Dermatología">Dermatología</option>
-                            <option value="Pediatría">Pediatría</option>
-                            <option value="Odontología">Odontología</option>
-                            <option value="Neurología">Neurología</option>
-                            <option value="Oftalmología">Oftalmología</option>
-                            <option value="Ginecología">Ginecología</option>
-                            <option value="Psiquiatría">Psiquiatría</option>
-                        </select>
-                    </div>
-
-                    <div class="input-group">
-                        <label for="factura">Factura Número</label>
-                        <input type="text" id="factura" name="factura" placeholder="0001-00001234" inputmode="numeric" required>
-                    </div>
+                <!-- Contenedor del Histograma -->
+                <div id="chart-projection" class="h-56 flex items-end justify-between gap-3 bg-gray-50 p-4 rounded-xl border border-gray-200">
+                    <!-- Columnas inyectadas por Javascript -->
                 </div>
 
-                <div class="input-row">
-                    <div class="input-group relative">
-                        <label for="monto">Monto Total</label>
-                        <div class="input-icon">
-                            <span>$</span>
-                            <input type="number" id="monto" name="monto" placeholder="0.00" step="0.01" inputmode="decimal" required>
-                        </div>
+                <div class="flex justify-between items-center text-[10px] text-gray-500 mt-4 font-bold uppercase">
+                    <span>Cronología de próximos cobros</span>
+                    <span class="text-green-700 flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-green-600"></span> Presupuesto Asignado</span>
+                </div>
+            </div>
+
+            <!-- Alertas Tempranas de Tesorería -->
+            <div class="lg:col-span-4 bg-white border border-gray-200 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                <div>
+                    <h3 class="font-black text-lg text-gray-800 mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-amber-500"></i> Alertas de Capacidad
+                    </h3>
+                    <p class="text-xs text-gray-500 mb-4">Fechas que se encuentran cerca del tope de $2.000.000 diarios.</p>
+                </div>
+
+                <div class="space-y-3 overflow-y-auto max-h-56 flex-grow pr-1" id="alertas-contenedor">
+                    <!-- Alertas dinámicas -->
+                </div>
+                
+                <div class="text-[10px] text-gray-500 font-bold border-t border-gray-150 pt-3 mt-4 text-center">
+                    CÁLCULO EXCLUYE LUNES, SÁBADOS Y DOMINGOS
+                </div>
+            </div>
+
+        </div>
+
+        <!-- SECCIÓN 3: CONTROLADOR DE BÚSQUEDA Y SELECCIÓN -->
+        <div class="bg-white border border-gray-200 rounded-2xl p-5 mb-8 shadow-sm">
+            <div class="flex flex-col md:flex-row gap-4 items-center justify-between">
+                <div>
+                    <h3 class="font-black text-lg text-gray-800">Cronograma y Listado de Pagos</h3>
+                    <p class="text-xs text-gray-500">Toque una tarjeta de pago para desplegar la nómina de beneficiarios asociados.</p>
+                </div>
+                
+                <!-- Buscador de Afiliados -->
+                <div class="relative w-full md:w-96">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-400">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                    </span>
+                    <input type="text" id="buscador-afiliado" placeholder="Buscar por afiliado (ej: 421532/12)..." 
+                        class="w-full pl-9 pr-4 py-3 bg-gray-50 border border-gray-250 rounded-xl focus:outline-none focus:border-green-500 focus:ring-2 focus:ring-green-150 text-sm font-semibold text-gray-800 placeholder-gray-400 transition-all">
+                </div>
+            </div>
+        </div>
+
+        <!-- Spinner de carga para base de datos -->
+        <div id="loading-spinner" class="flex justify-center items-center py-20">
+            <div class="text-center">
+                <i class="fa-solid fa-circle-notch fa-spin text-4xl text-green-600 mb-4"></i>
+                <p class="text-sm text-gray-500 font-bold">Consolidando datos en tiempo real...</p>
+            </div>
+        </div>
+
+        <!-- Alerta de base vacía -->
+        <div id="no-data-alert" class="hidden p-6 bg-white border border-gray-200 text-gray-500 text-center rounded-2xl mb-8 shadow-sm">
+            <i class="fa-solid fa-folder-open text-4xl mb-3 text-gray-300"></i>
+            <h4 class="font-bold text-gray-700">No se detectaron transacciones</h4>
+            <p class="text-xs mt-1 text-gray-400">No hay registros cargados en la base "IngresosVentanilla/Registros".</p>
+        </div>
+
+        <!-- Grid Principal de Tarjetas (Eventos de toque 100% reparados y con colores OSCHOCA) -->
+        <div id="tarjetas-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Se inyecta dinámicamente -->
+        </div>
+
+        <!-- SECCIÓN 4: DETALLE DE LIQUIDACIÓN DEL DÍA (Despliega abajo al tocar una tarjeta) -->
+        <div id="detalle-dia-panel" class="hidden bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-md mb-12">
+            <div class="bg-gradient-to-r from-green-800 to-green-700 border-b border-green-900 px-6 py-5 flex justify-between items-center text-white">
+                <div class="flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center text-white">
+                        <i class="fa-solid fa-users-viewfinder"></i>
+                    </span>
+                    <div>
+                        <h3 class="font-black text-md">Beneficiarios Asignados para el: <span id="detalle-fecha-titulo" class="text-green-200 underline decoration-dashed"></span></h3>
+                        <p class="text-xs text-green-100">Nómina de cobro habilitada para esta fecha de pago.</p>
                     </div>
-
-                    <div class="input-group relative">
-                        <label for="montoReintegrar">Monto a Reintegrar</label>
-                        <div class="input-icon">
-                            <span>$</span>
-                            <input type="number" id="montoReintegrar" name="montoReintegrar" placeholder="0.00"
-                                step="0.01" inputmode="decimal" required>
-                        </div>
-                    </div>
                 </div>
-
-                <div class="input-group w-full">
-                    <label for="estado">Estado Actual</label>
-                    <input type="text" id="estado" name="estado" value="En revisión" readonly class="readonly-input">
-                </div>
-
-                <div class="file-upload-wrapper">
-                    <label for="archivo" class="file-upload-label">
-                        <div class="upload-icon">
-                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
-                                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-                                stroke-linejoin="round">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                <polyline points="17 8 12 3 7 8"></polyline>
-                                <line x1="12" y1="3" x2="12" y2="15"></line>
-                            </svg>
-                        </div>
-                        <span class="upload-text">Seleccionar o arrastrar comprobantes (puede seleccionar varios)</span>
-                        <span class="upload-hint">Formatos: PDF, JPG, PNG (Máx. 5MB c/u)</span>
-                    </label>
-                    <input type="file" id="archivo" name="archivos" required accept=".pdf,.jpg,.jpeg,.png" multiple>
-                    <div id="fileName" class="file-name-display"></div>
-                </div>
-
-                <button type="submit" id="submitBtn" class="submit-btn hover-effect">
-                    <span class="btn-text">Enviar Solicitud</span>
-                    <div class="loader" id="loader" style="display: none;"></div>
+                <button onclick="cerrarDetalle()" class="text-green-100 hover:text-white transition-all bg-green-900/40 p-2 rounded-lg border border-green-800/80 focus:outline-none">
+                    <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
+            </div>
+            
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-200 text-gray-500 text-[10px] font-bold uppercase tracking-wider">
+                            <th class="px-6 py-4">N° de Afiliado</th>
+                            <th class="px-6 py-4">Fecha de Carga</th>
+                            <th class="px-6 py-4 text-right">Facturado ($)</th>
+                            <th class="px-6 py-4 text-center">Cobertura aplicada</th>
+                            <th class="px-6 py-4 text-right">Monto Líquido a Pagar ($)</th>
+                            <th class="px-6 py-4 text-center">Acciones administrativas</th>
+                        </tr>
+                    </thead>
+                    <tbody id="detalle-tabla-body" class="divide-y divide-gray-150 text-sm">
+                        <!-- Filas inyectadas -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-            </form>
+    </main>
 
-            <!-- Mensaje de Éxito -->
-            <div id="successMessage" class="status-message success" style="display: none;">
-                <div class="status-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
-                    </svg>
-                </div>
-                <h3>¡Solicitud Enviada Exitosamente!</h3>
-                <p>Su solicitud de reintegro ha sido registrada y el archivo guardado en la nube.</p>
-                <button type="button" class="reset-btn hover-effect" id="resetBtn">Nueva Solicitud</button>
+    <!-- Modal de Reimpresión de Comprobante de OSCHOCA -->
+    <div id="ticket-modal" class="hidden fixed inset-0 z-50 overflow-y-auto no-print bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden border border-gray-200 transform transition-all">
+            <div class="bg-green-700 px-5 py-4 border-b border-green-800 flex justify-between items-center text-white">
+                <span class="font-bold text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-print"></i> Reimprimir Cupón
+                </span>
+                <button onclick="cerrarModal()" class="text-green-100 hover:text-white font-bold text-lg focus:outline-none">&times;</button>
+            </div>
+            
+            <div class="p-6 bg-gray-50" id="modal-ticket-container">
+                <!-- Clonación temporal para vista previa de impresión -->
             </div>
 
-            <!-- Mensaje de Error -->
-            <div id="errorMessage" class="status-message error" style="display: none;">
-                <div class="status-icon">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10"></circle>
-                        <line x1="15" y1="9" x2="9" y2="15"></line>
-                        <line x1="9" y1="9" x2="15" y2="15"></line>
-                    </svg>
-                </div>
-                <h3>Error al Enviar</h3>
-                <p>Ocurrió un problema de comunicación. Por favor intente nuevamente.</p>
+            <div class="bg-white px-5 py-4 border-t border-gray-150 flex gap-2">
+                <button onclick="cerrarModal()" class="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-600 font-bold py-2.5 rounded-xl text-xs transition-colors">
+                    Cancelar
+                </button>
+                <button onclick="imprimirDesdeModal()" class="flex-1 bg-green-600 hover:bg-green-700 text-white font-black py-2.5 rounded-xl text-xs transition-all flex items-center justify-center gap-1 shadow-sm">
+                    <i class="fa-solid fa-print"></i> Imprimir Cupón
+                </button>
             </div>
         </div>
     </div>
 
-    <script src="script.js"></script>
-</body>
+    <!-- Sección Física de Impresión (Oculta en pantalla, visible en impresora) -->
+    <div id="print-section" class="hidden bg-white text-black p-8 font-mono text-xs w-full max-w-md mx-auto">
+        <div class="border-2 border-green-800 p-8 rounded-xl">
+            <div class="text-center mb-6 border-b-2 border-green-800 pb-4">
+                <h1 class="text-2xl font-black text-green-800 tracking-wider">OSCHOCA</h1>
+                <p class="text-xs font-bold text-gray-600">Obra Social de Choferes de Camiones</p>
+                <h2 class="text-sm font-bold mt-2">CUPÓN DE ENTREGA DE DOCUMENTACIÓN</h2>
+            </div>
+            
+            <div class="space-y-4 text-xs">
+                <div class="flex justify-between border-b border-dashed border-gray-300 pb-1">
+                    <span>N° AFILIADO:</span>
+                    <span id="print-afiliado" class="font-bold"></span>
+                </div>
+                <div class="flex justify-between border-b border-dashed border-gray-300 pb-1">
+                    <span>MONTO FACTURA:</span>
+                    <span id="print-factura"></span>
+                </div>
+                <div class="flex justify-between border-b border-dashed border-gray-300 pb-1">
+                    <span>COBERTURA %:</span>
+                    <span id="print-porcentaje"></span>
+                </div>
+                <div class="flex justify-between border-b border-dashed border-gray-300 pb-1 text-green-800 font-bold">
+                    <span>A REINTEGRAR:</span>
+                    <span id="print-reintegro" class="text-sm"></span>
+                </div>
+                <div class="flex justify-between border-b border-dashed border-gray-300 pb-1 mt-4">
+                    <span>FECHA REGISTRO:</span>
+                    <span id="print-fecha-registro"></span>
+                </div>
+                <div class="flex justify-between bg-gray-100 p-2 rounded mt-4 text-green-900 font-black">
+                    <span>FECHA DE PAGO ASIGNADA:</span>
+                    <span id="print-fecha-pago" class="text-sm"></span>
+                </div>
+            </div>
 
+            <div class="mt-8 text-center text-[9px] text-gray-500 leading-normal border-t border-dashed border-gray-300 pt-4">
+                <p>Este comprobante es válido para constancia de recepción de documentos.</p>
+                <p class="mt-1 font-bold">Las fechas se calculan en base a 20 días hábiles de control administrativo.</p>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Firebase SDK Modular -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+        // Configuración de Firebase RTDB
+        const firebaseConfig = {
+            apiKey: "AIzaSyAg6S0vacBDtwdpny8kllX6kU74aJM0ud4",
+            authDomain: "reintegros-a1369.firebaseapp.com",
+            databaseURL: "https://reintegros-a1369-default-rtdb.firebaseio.com",
+            projectId: "reintegros-a1369",
+            storageBucket: "reintegros-a1369.firebasestorage.app",
+            messagingSenderId: "808066936839",
+            appId: "1:808066936839:web:3698e91be9e3feebe33aa2",
+            measurementId: "G-EWYE9R4VRN"
+        };
+
+        // Inicializar Firebase
+        const app = initializeApp(firebaseConfig);
+        const database = getDatabase(app);
+
+        // Constantes Operativas de la Obra Social
+        const LIMITE_DIARIO = 2000000;
+
+        // Variables de Estado Local
+        let todosLosRegistros = [];
+        let gruposPorFecha = {}; 
+        let fechaSeleccionada = null;
+
+        // Referencias de Elementos HTML
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const noDataAlert = document.getElementById('no-data-alert');
+        const tarjetasGrid = document.getElementById('tarjetas-grid');
+        const detallePanel = document.getElementById('detalle-dia-panel');
+        const detalleFechaTitulo = document.getElementById('detalle-fecha-titulo');
+        const detalleTablaBody = document.getElementById('detalle-tabla-body');
+        const buscadorAfiliado = document.getElementById('buscador-afiliado');
+        const alertasContenedor = document.getElementById('alertas-contenedor');
+
+        // Escuchar transacciones de Firebase en Tiempo Real
+        const registrosRef = ref(database, 'IngresosVentanilla/Registros');
+        onValue(registrosRef, (snapshot) => {
+            loadingSpinner.classList.add('hidden');
+            if (snapshot.exists()) {
+                noDataAlert.classList.add('hidden');
+                
+                todosLosRegistros = [];
+                const data = snapshot.val();
+                for (let id in data) {
+                    todosLosRegistros.push({
+                        id: id,
+                        ...data[id]
+                    });
+                }
+
+                procesarYMostrarDatos();
+                calcularYMostrarAnaliticas();
+
+                // Actualizar la tabla si había una seleccionada previamente
+                if (fechaSeleccionada) {
+                    if (gruposPorFecha[fechaSeleccionada]) {
+                        actualizarDetalleTabla(fechaSeleccionada);
+                    } else {
+                        cerrarDetalle();
+                    }
+                }
+            } else {
+                todosLosRegistros = [];
+                tarjetasGrid.innerHTML = '';
+                detallePanel.classList.add('hidden');
+                noDataAlert.classList.remove('hidden');
+                alertasContenedor.innerHTML = `<div class="text-xs text-gray-500 text-center py-4">No hay datos de capacidad.</div>`;
+            }
+        }, (error) => {
+            console.error("Error de base de datos: ", error);
+            loadingSpinner.classList.add('hidden');
+            alert("Ocurrió un error de sincronización de datos con OSCHOCA Realtime Database.");
+        });
+
+        // Procesar listados generales y tarjetas de fecha de pago (Sin bucles de recursión)
+        function procesarYMostrarDatos() {
+            const filtroAfiliado = buscadorAfiliado.value.trim().replace(/\D/g, ''); 
+
+            gruposPorFecha = {};
+
+            // Agrupación dinámica por fecha de pago asignada
+            todosLosRegistros.forEach(reg => {
+                if (filtroAfiliado) {
+                    const afiliadoLimpio = reg.afiliado.replace(/\D/g, '');
+                    if (!afiliadoLimpio.includes(filtroAfiliado)) {
+                        return; // Omitir si no coincide con los dígitos buscados
+                    }
+                }
+
+                const fecha = reg.fechaPagoAsignada;
+                if (!gruposPorFecha[fecha]) {
+                    gruposPorFecha[fecha] = [];
+                }
+                gruposPorFecha[fecha].push(reg);
+            });
+
+            // Ordenamiento temporal de las tarjetas (de la más vieja a la más lejana)
+            const fechasOrdenadas = Object.keys(gruposPorFecha).sort((a, b) => new Date(a) - new Date(b));
+
+            if (fechasOrdenadas.length === 0) {
+                tarjetasGrid.innerHTML = `
+                    <div class="col-span-full p-8 bg-white rounded-2xl border border-gray-200 text-center text-gray-400 font-semibold text-sm">
+                        Ningún trámite coincide con el afiliado consultado.
+                    </div>
+                `;
+                return;
+            }
+
+            tarjetasGrid.innerHTML = '';
+            
+            fechasOrdenadas.forEach(fecha => {
+                const tramitesDia = gruposPorFecha[fecha];
+                const totalMontoDia = tramitesDia.reduce((sum, item) => sum + parseFloat(item.montoReintegro || 0), 0);
+                const cantidadTramites = tramitesDia.length;
+                
+                const porcConsumo = Math.min((totalMontoDia / LIMITE_DIARIO) * 100, 100);
+                
+                // Colores claros y verdes para el control de capacidad diario
+                let colorProgreso = 'bg-green-500';
+                let colorTexto = 'text-green-700 bg-green-50 border-green-100';
+                let colorBorde = 'border-gray-200 hover:border-green-300';
+                let colorFondoTarjeta = 'bg-white';
+                
+                if (totalMontoDia >= LIMITE_DIARIO * 0.95) {
+                    colorProgreso = 'bg-red-500';
+                    colorTexto = 'text-red-700 bg-red-50 border-red-100';
+                } else if (totalMontoDia >= LIMITE_DIARIO * 0.75) {
+                    colorProgreso = 'bg-yellow-500';
+                    colorTexto = 'text-yellow-700 bg-yellow-50 border-yellow-100';
+                }
+
+                if (fechaSeleccionada === fecha) {
+                    colorBorde = 'border-green-600 ring-2 ring-green-150';
+                    colorFondoTarjeta = 'bg-green-50/20';
+                }
+
+                // Elemento contenedor creado por JS con desactivación de retrasos táctiles
+                const card = document.createElement('div');
+                card.className = `${colorFondoTarjeta} border-2 ${colorBorde} rounded-2xl p-5 shadow-sm transition-all duration-150 transform active:scale-[0.98] cursor-pointer no-select touch-pan-y`;
+                card.setAttribute('role', 'button');
+                card.setAttribute('tabindex', '0');
+                
+                // Escucha directa al clic táctil
+                card.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    window.seleccionarFecha(fecha);
+                });
+
+                // pointer-events-none previene que el teléfono ignore el clic del div al presionar sobre textos
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4 pointer-events-none">
+                        <div>
+                            <span class="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Fecha Programada</span>
+                            <h3 class="text-lg font-black text-gray-800 mt-0.5">${formatearFechaLatina(fecha)}</h3>
+                        </div>
+                        <span class="inline-flex items-center px-3 py-1 rounded-lg text-xs font-bold border ${colorTexto}">
+                            <i class="fa-solid fa-file-shield mr-1.5 text-[10px]"></i> ${cantidadTramites} ${cantidadTramites === 1 ? 'Exp' : 'Exps'}
+                        </span>
+                    </div>
+
+                    <div class="space-y-3 pointer-events-none">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-gray-400">Total Comprometido:</span>
+                            <span class="text-gray-900 font-black">$${totalMontoDia.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                        </div>
+
+                        <div>
+                            <div class="w-full bg-gray-100 rounded-full h-1.5 overflow-hidden">
+                                <div class="h-1.5 rounded-full ${colorProgreso}" style="width: ${porcConsumo}%"></div>
+                            </div>
+                            <div class="flex justify-between text-[9px] text-gray-400 mt-1">
+                                <span>Capacidad Utilizada</span>
+                                <span class="font-bold text-gray-600">${porcConsumo.toFixed(1)}%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-gray-100 flex justify-between items-center text-xs font-bold text-green-700 pointer-events-none">
+                        <span>Ver planilla de cobro</span>
+                        <i class="fa-solid fa-angle-right text-[10px] transition-transform ${fechaSeleccionada === fecha ? 'rotate-90' : ''}"></i>
+                    </div>
+                `;
+                
+                tarjetasGrid.appendChild(card);
+            });
+        }
+
+        // Selección de fecha y refresco visual (Sin recursiones infinitas)
+        window.seleccionarFecha = function(fecha) {
+            fechaSeleccionada = fecha;
+            procesarYMostrarDatos(); // Actualizar colores de bordes en tarjetas
+            actualizarDetalleTabla(fecha);
+        };
+
+        // Renderiza el detalle de la tabla de forma asíncrona y segura
+        function actualizarDetalleTabla(fecha) {
+            const expedientes = gruposPorFecha[fecha] || [];
+
+            detalleFechaTitulo.textContent = formatearFechaLatina(fecha);
+            detalleTablaBody.innerHTML = '';
+
+            expedientes.forEach(reg => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-green-50/30 transition-colors border-b border-gray-100";
+                tr.innerHTML = `
+                    <td class="px-6 py-4.5 font-bold text-gray-900 whitespace-nowrap">${reg.afiliado}</td>
+                    <td class="px-6 py-4.5 text-gray-600 whitespace-nowrap">${formatearFechaLatina(reg.fechaRegistro)}</td>
+                    <td class="px-6 py-4.5 text-right text-gray-600 whitespace-nowrap">$${parseFloat(reg.montoFactura).toFixed(2)}</td>
+                    <td class="px-6 py-4.5 text-center whitespace-nowrap">
+                        <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-green-50 text-green-700 border border-green-150">
+                            ${reg.porcentajeCobertura}%
+                        </span>
+                    </td>
+                    <td class="px-6 py-4.5 text-right font-black text-green-800 whitespace-nowrap">$${parseFloat(reg.montoReintegro).toFixed(2)}</td>
+                    <td class="px-6 py-4.5 text-center whitespace-nowrap">
+                        <button onclick="window.abrirModalComprobante('${reg.afiliado}', ${reg.montoFactura}, ${reg.porcentajeCobertura}, ${reg.montoReintegro}, '${reg.fechaRegistro}', '${reg.fechaPagoAsignada}')"
+                            class="bg-white hover:bg-green-50 text-green-700 border border-green-300 font-bold py-2 px-4 rounded-xl text-xs inline-flex items-center gap-1 shadow-sm transition-all focus:outline-none active:scale-95">
+                            <i class="fa-solid fa-receipt"></i> Reimprimir Comprobante
+                        </button>
+                    </td>
+                `;
+                detalleTablaBody.appendChild(tr);
+            });
+
+            detallePanel.classList.remove('hidden');
+            setTimeout(() => {
+                detallePanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        // Cerrar panel de beneficiarios
+        window.cerrarDetalle = function() {
+            fechaSeleccionada = null;
+            detallePanel.classList.add('hidden');
+            procesarYMostrarDatos();
+        };
+
+        // Panel de Analíticas y Dashboard Interactivo con SVG claro
+        function calcularYMostrarAnaliticas() {
+            const totalFondos = todosLosRegistros.reduce((acc, r) => acc + parseFloat(r.montoReintegro || 0), 0);
+            const cantidadRegistros = todosLosRegistros.length;
+            const promedioFondo = cantidadRegistros > 0 ? totalFondos / cantidadRegistros : 0;
+            
+            // Promedio del porcentaje de coberturas aplicadas
+            const sumaPorcentajes = todosLosRegistros.reduce((acc, r) => acc + parseFloat(r.porcentajeCobertura || 0), 0);
+            const coberturaMedia = cantidadRegistros > 0 ? Math.round(sumaPorcentajes / cantidadRegistros) : 0;
+
+            // Mostrar métricas en tarjetas superiores
+            document.getElementById('kpi-total-comprometido').textContent = `$${totalFondos.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('kpi-total-tramites').textContent = cantidadRegistros;
+            document.getElementById('kpi-promedio-reintegro').textContent = `$${promedioFondo.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('kpi-cobertura-promedio').textContent = `${coberturaMedia}%`;
+
+            // Estructura de consolidación diaria
+            const consolidadoDias = {};
+            todosLosRegistros.forEach(r => {
+                consolidadoDias[r.fechaPagoAsignada] = (consolidadoDias[r.fechaPagoAsignada] || 0) + parseFloat(r.montoReintegro);
+            });
+
+            // Próximas 10 fechas ordenadas cronológicamente para el gráfico
+            const proximasFechas = Object.keys(consolidadoDias).sort((a,b) => new Date(a) - new Date(b)).slice(0, 10);
+            const chartProjection = document.getElementById('chart-projection');
+            chartProjection.innerHTML = '';
+
+            // Limpieza y carga del contenedor de Alertas de Capacidad de Tesorería
+            alertasContenedor.innerHTML = '';
+            let alertasMostradas = 0;
+
+            proximasFechas.forEach(fecha => {
+                const total = consolidadoDias[fecha];
+                const porc = (total / LIMITE_DIARIO) * 100;
+                
+                // Color semáforo para las columnas del histograma SVG claros
+                let colorBarra = 'from-green-500 to-green-600 shadow-green-100';
+                if (total >= LIMITE_DIARIO * 0.95) {
+                    colorBarra = 'from-red-500 to-rose-600 shadow-red-100';
+                } else if (total >= LIMITE_DIARIO * 0.75) {
+                    colorBarra = 'from-yellow-400 to-amber-500 shadow-yellow-100';
+                }
+
+                // Agregar columnas al histograma
+                const bar = document.createElement('div');
+                bar.className = "flex flex-col items-center flex-1 h-full justify-end group relative";
+                bar.innerHTML = `
+                    <div class="absolute bottom-full mb-2 bg-gray-900 text-white px-2.5 py-1.5 rounded-lg text-[9px] font-black opacity-0 group-hover:opacity-100 transition-opacity duration-150 z-10 whitespace-nowrap shadow-md">
+                        $${total.toLocaleString('es-AR', {maximumFractionDigits:0})} (${porc.toFixed(1)}%)
+                    </div>
+                    <div class="w-full bg-gradient-to-t ${colorBarra} rounded-t-md shadow-xs transition-all duration-300 relative" style="height: ${Math.max(porc, 6)}%"></div>
+                    <span class="text-[9px] text-gray-500 font-bold mt-2 rotate-45 sm:rotate-0">${fecha.split('-')[2]}/${fecha.split('-')[1]}</span>
+                `;
+                chartProjection.appendChild(bar);
+
+                // Disparar alertas tempranas de Tesorería si supera el 75%
+                if (total >= LIMITE_DIARIO * 0.75) {
+                    alertasMostradas++;
+                    const colorSemaforoAlertas = total >= LIMITE_DIARIO * 0.95 ? 'border-red-200 bg-red-50 text-red-700' : 'border-yellow-200 bg-yellow-50 text-yellow-800';
+                    const iconSemaforoAlertas = total >= LIMITE_DIARIO * 0.95 ? 'fa-solid fa-triangle-exclamation' : 'fa-solid fa-circle-exclamation';
+
+                    const alertaHtml = `
+                        <div class="flex items-center justify-between border rounded-xl p-3 text-xs font-bold ${colorSemaforoAlertas}">
+                            <div class="flex items-center gap-2">
+                                <i class="${iconSemaforoAlertas}"></i>
+                                <span>Cobro ${formatearFechaLatina(fecha)}</span>
+                            </div>
+                            <span>$${total.toLocaleString('es-AR', {maximumFractionDigits:0})}</span>
+                        </div>
+                    `;
+                    alertasContenedor.insertAdjacentHTML('beforeend', alertaHtml);
+                }
+            });
+
+            if (alertasMostradas === 0) {
+                alertasContenedor.innerHTML = `
+                    <div class="text-xs text-gray-400 text-center py-8 flex flex-col items-center justify-center gap-2">
+                        <i class="fa-solid fa-circle-check text-2xl text-green-500"></i>
+                        <span>Todos los días con saldo libre suficiente de caja.</span>
+                    </div>
+                `;
+            }
+        }
+
+        // Filtro de búsqueda al teclear
+        buscadorAfiliado.addEventListener('input', () => {
+            procesarYMostrarDatos();
+        });
+
+        // Formateador de fechas
+        function formatearFechaLatina(fechaStr) {
+            if (!fechaStr) return '';
+            const partes = fechaStr.split('-');
+            return `${partes[2]}/${partes[1]}/${partes[0]}`;
+        }
+
+        // Modal de impresión
+        window.abrirModalComprobante = function(afiliado, factura, porc, reintegro, regFecha, pagoFecha) {
+            document.getElementById('print-afiliado').textContent = afiliado;
+            document.getElementById('print-factura').textContent = `$${parseFloat(factura).toFixed(2)}`;
+            document.getElementById('print-porcentaje').textContent = `${porc}%`;
+            document.getElementById('print-reintegro').textContent = `$${parseFloat(reintegro).toFixed(2)}`;
+            document.getElementById('print-fecha-registro').textContent = formatearFechaLatina(regFecha);
+            document.getElementById('print-fecha-pago').textContent = formatearFechaLatina(pagoFecha);
+
+            const ticketModalContainer = document.getElementById('modal-ticket-container');
+            const clon = document.getElementById('print-section').firstElementChild.cloneNode(true);
+            ticketModalContainer.innerHTML = '';
+            ticketModalContainer.appendChild(clon);
+
+            document.getElementById('ticket-modal').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden'); 
+        };
+
+        window.cerrarModal = function() {
+            document.getElementById('ticket-modal').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        };
+
+        window.imprimirDesdeModal = function() {
+            window.print();
+        };
+    </script>
+</body>
 </html>
